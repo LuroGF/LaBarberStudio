@@ -11,11 +11,11 @@ const supabaseOrigin = (() => {
 const supabaseWebSocket = supabaseOrigin.replace(/^http/, "ws");
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://www.googletagmanager.com${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https://www.google-analytics.com https://*.google-analytics.com",
   "font-src 'self' data:",
-  `connect-src 'self' ${supabaseOrigin} ${supabaseWebSocket}${isDev ? " ws: http:" : ""}`,
+  `connect-src 'self' ${supabaseOrigin} ${supabaseWebSocket} https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.googletagmanager.com${isDev ? " ws: http:" : ""}`,
   "frame-src https://www.google.com https://maps.google.com",
   "worker-src 'self' blob:",
   "manifest-src 'self'",

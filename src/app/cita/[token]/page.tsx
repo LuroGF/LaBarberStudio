@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { CalendarDays, CheckCircle2, Clock, Scissors } from "lucide-react";
 import { cancelAppointment } from "./actions";
 import { Wordmark } from "@/components/wordmark";
+import { BookingCreatedAnalytics } from "@/components/booking-created-analytics";
 import { hashManageToken, MANAGE_TOKEN_RE } from "@/lib/booking";
 import { googleCalendarUrl } from "@/lib/calendar";
 import { formatEuros, formatMadrid } from "@/lib/schedule";
@@ -64,11 +65,14 @@ async function AppointmentContent({
   return (
     <>
       {query.created === "1" && (
-        <div className="mb-4 rounded-2xl bg-foreground p-4 text-center text-black">
-          <CheckCircle2 className="mx-auto size-7" aria-hidden="true" />
-          <p className="mt-2 font-bold">Tu cita se ha registrado correctamente</p>
-          <p className="mt-1 text-sm">Guarda esta página para consultar o cancelar la cita.</p>
-        </div>
+        <>
+          <BookingCreatedAnalytics appointmentId={appointment.out_id} serviceName={appointment.out_service_name} priceCents={appointment.out_price_cents} />
+          <div className="mb-4 rounded-2xl bg-foreground p-4 text-center text-black">
+            <CheckCircle2 className="mx-auto size-7" aria-hidden="true" />
+            <p className="mt-2 font-bold">Tu cita se ha registrado correctamente</p>
+            <p className="mt-1 text-sm">Guarda esta página para consultar o cancelar la cita.</p>
+          </div>
+        </>
       )}
       {query.cancelled === "1" && (
         <p role="status" className="mb-4 rounded-xl border border-graphite p-3 text-center text-sm">

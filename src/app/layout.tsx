@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import "@fontsource-variable/montserrat";
 import "./globals.css";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
 import { CookieConsent } from "@/components/cookie-consent";
 import { PwaInstallPrompt } from "@/components/pwa-install-prompt";
+import { GoogleAnalytics } from "@/components/google-analytics";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -39,7 +41,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es">
-      <body className="min-h-dvh antialiased">{children}<ServiceWorkerRegistration /><PwaInstallPrompt /><CookieConsent /></body>
+      <body className="min-h-dvh antialiased">{children}<ServiceWorkerRegistration /><PwaInstallPrompt /><CookieConsent /><Suspense fallback={null}><GoogleAnalytics /></Suspense></body>
     </html>
   );
 }
