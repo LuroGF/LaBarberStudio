@@ -5,7 +5,7 @@ type Gtag = (...args: unknown[]) => void;
 
 declare global {
   interface Window {
-    dataLayer?: unknown[][];
+    dataLayer?: IArguments[];
     gtag?: Gtag;
     laBarberAnalyticsReady?: boolean;
   }
@@ -28,8 +28,10 @@ export function getAnalyticsPagePath(pathname: string): string | null {
 export function getGtag(): Gtag | null {
   if (typeof window === "undefined") return null;
   window.dataLayer ??= [];
-  window.gtag ??= (...args: unknown[]) => {
-    window.dataLayer?.push(args);
+  window.gtag ??= function gtag() {
+    // Google procesa estos comandos como objetos Arguments, igual que en su snippet oficial.
+    // eslint-disable-next-line prefer-rest-params
+    window.dataLayer?.push(arguments);
   };
   return window.gtag;
 }
