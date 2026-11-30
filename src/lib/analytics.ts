@@ -16,6 +16,15 @@ export const ANALYTICS_READY_EVENT = "la-barber:analytics-ready";
 export const GOOGLE_ANALYTICS_ID =
   process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID?.trim() || "G-F3ED5GX4QY";
 
+export function getAnalyticsPagePath(pathname: string): string | null {
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) return null;
+  if (pathname === "/mi-cuenta" || pathname.startsWith("/mi-cuenta/")) return null;
+  if (pathname === "/auth" || pathname.startsWith("/auth/")) return null;
+  if (pathname.startsWith("/api/")) return null;
+  if (pathname.startsWith("/cita/")) return "/cita/confirmacion";
+  return pathname;
+}
+
 export function getGtag(): Gtag | null {
   if (typeof window === "undefined") return null;
   window.dataLayer ??= [];

@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAuthErrorPath, getEmailOtpType, getSafeAuthNext } from "@/lib/auth-callback";
-import { createClient } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
@@ -12,16 +11,19 @@ export async function GET(request: NextRequest) {
     origin: request.nextUrl.origin,
   });
 
-  const supabase = await createClient();
-
   if (tokenHash && otpType) {
-    const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: otpType });
-    if (!error) return NextResponse.redirect(new URL(next, request.url));
+    const confirmation = new URL("/auth/confirm", request.url);
+    confirmation.searchParams.set("token_hash", tokenHash);
+    confirmation.searchParams.set("type", otpType);
+    confirmation.searchParams.set("next", next);
+    return NextResponse.redirect(confirmation);
   }
 
   if (code) {
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(new URL(next, request.url));
+    const confirmation = new URL("/auth/confirm", request.url);
+    confirmation.searchParams.set("code", code);
+    confirmation.searchParams.set("next", next);
+    return NextResponse.redirect(confirmation);
   }
 
   return NextResponse.redirect(new URL(getAuthErrorPath(next), request.url));
