@@ -9,6 +9,7 @@ import { ConsentMap } from "@/components/consent-map";
 import { CookieSettingsLink } from "@/components/cookie-consent";
 import { WEEKDAYS, formatEuros } from "@/lib/schedule";
 import { buildHairSalonJsonLd, serializeJsonLd } from "@/lib/seo";
+import { resolveInstagramHandle } from "@/lib/social";
 import { createServiceClient } from "@/lib/supabase/admin";
 import type { BusinessHourRow, Service } from "@/lib/types";
 
@@ -27,7 +28,7 @@ const fallbackSettings: BusinessSettings = {
   barber_display_name: "LA BARBER STUDIO",
   address: "Fuenlabrada, Madrid",
   phone_whatsapp: "",
-  instagram_handle: "labarber.studio",
+  instagram_handle: "labarber_studio",
 };
 
 function SiteHeader() {
@@ -64,11 +65,11 @@ async function LandingContent() {
   const settings = (settingsResult.data as BusinessSettings | null) ?? fallbackSettings;
   const hours = (hoursResult.data ?? []) as BusinessHourRow[];
   const whatsappUrl = buildWhatsappUrl(settings.phone_whatsapp);
-  const instagramHandle = settings.instagram_handle.replace(/^@/, "");
-  const instagramUrl = instagramHandle ? `https://instagram.com/${instagramHandle}` : null;
+  const instagramHandle = resolveInstagramHandle(settings.instagram_handle);
+  const instagramUrl = `https://www.instagram.com/${instagramHandle}/`;
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.address)}`;
   const mapEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(settings.address)}&output=embed`;
-  const jsonLd = buildHairSalonJsonLd(settings, services, hours);
+  const jsonLd = buildHairSalonJsonLd({ ...settings, instagram_handle: instagramHandle }, services, hours);
 
   return (
     <>
@@ -166,7 +167,7 @@ async function LandingContent() {
                 </a>
                 <div className="mt-6 grid gap-3 min-[430px]:grid-cols-2 sm:mt-8 sm:flex sm:flex-wrap">
                   {whatsappUrl && <a href={whatsappUrl} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-gold/35 px-5 text-sm font-bold transition hover:border-gold hover:text-gold-light"><MessageCircle size={17} /> WhatsApp</a>}
-                  {instagramUrl && <a href={instagramUrl} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-gold/35 px-5 text-sm font-bold transition hover:border-gold hover:text-gold-light"><AtSign size={17} /> @{instagramHandle}</a>}
+                  <a href={instagramUrl} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-gold/35 px-5 text-sm font-bold transition hover:border-gold hover:text-gold-light"><AtSign size={17} /> @{instagramHandle}</a>
                 </div>
               </div>
               <div className="rounded-2xl border border-white/10 bg-background p-5 sm:rounded-3xl sm:p-9">
