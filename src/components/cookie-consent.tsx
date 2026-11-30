@@ -3,7 +3,8 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 
-export const CONSENT_STORAGE_KEY = "la-barber-cookie-consent-v1";
+export const CONSENT_STORAGE_KEY = "la-barber-cookie-consent-v2";
+const LEGACY_CONSENT_STORAGE_KEY = "la-barber-cookie-consent-v1";
 export const CONSENT_CHANGE_EVENT = "la-barber:consent-change";
 export const CONSENT_OPEN_EVENT = "la-barber:open-consent";
 
@@ -57,6 +58,7 @@ export function useConsentPreferences(): ConsentPreferences | null {
 export function saveConsent(values: Pick<ConsentPreferences, "external" | "analytics">) {
   const preferences = { ...values, updatedAt: new Date().toISOString() } satisfies ConsentPreferences;
   window.localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(preferences));
+  window.localStorage.removeItem(LEGACY_CONSENT_STORAGE_KEY);
   window.dispatchEvent(new CustomEvent(CONSENT_CHANGE_EVENT, { detail: preferences }));
 }
 
