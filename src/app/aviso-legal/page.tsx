@@ -8,6 +8,8 @@ export const metadata: Metadata = {
   title: "Aviso legal | LA BARBER STUDIO",
   description: "Información legal y condiciones de uso del sitio web de LA BARBER STUDIO.",
   robots: { index: false, follow: true },
+  alternates: { canonical: "/aviso-legal" },
+  openGraph: { title: "Aviso legal | LA BARBER STUDIO", description: "Información legal y condiciones de uso del sitio web de LA BARBER STUDIO.", url: "/aviso-legal" },
 };
 
 async function Content() {

@@ -27,6 +27,15 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [{
+      source: "/:path*",
+      has: [{ type: "host", value: "labarber-studio.vercel.app" }],
+      destination: "https://www.labarberstudio.es/:path*",
+      permanent: true,
+      basePath: false,
+    }];
+  },
   async headers() {
     return [{
       source: "/:path*",

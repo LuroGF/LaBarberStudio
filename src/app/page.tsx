@@ -3,12 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { ArrowRight, ArrowUpRight, AtSign, CalendarDays, Clock3, MapPin, MessageCircle, Sparkles, UserRound } from "lucide-react";
+import { ArrowRight, ArrowUpRight, AtSign, CalendarDays, Clock3, MapPin, MessageCircle, Phone, Sparkles, UserRound } from "lucide-react";
 import { Wordmark } from "@/components/wordmark";
 import { ConsentMap } from "@/components/consent-map";
 import { CookieSettingsLink } from "@/components/cookie-consent";
 import { WEEKDAYS, formatEuros } from "@/lib/schedule";
-import { buildHairSalonJsonLd, serializeJsonLd } from "@/lib/seo";
+import { buildFaqJsonLd, buildHairSalonJsonLd, LANDING_FAQS, serializeJsonLd } from "@/lib/seo";
 import { resolveInstagramHandle } from "@/lib/social";
 import { createServiceClient } from "@/lib/supabase/admin";
 import type { BusinessHourRow, Service } from "@/lib/types";
@@ -65,15 +65,19 @@ async function LandingContent() {
   const settings = (settingsResult.data as BusinessSettings | null) ?? fallbackSettings;
   const hours = (hoursResult.data ?? []) as BusinessHourRow[];
   const whatsappUrl = buildWhatsappUrl(settings.phone_whatsapp);
+  const phoneUrl = buildPhoneUrl(settings.phone_whatsapp);
   const instagramHandle = resolveInstagramHandle(settings.instagram_handle);
   const instagramUrl = `https://www.instagram.com/${instagramHandle}/`;
-  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.address)}`;
-  const mapEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(settings.address)}&output=embed`;
-  const jsonLd = buildHairSalonJsonLd({ ...settings, instagram_handle: instagramHandle }, services, hours);
+  const publicAddress = formatPublicAddress(settings.address);
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(publicAddress)}`;
+  const mapEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(publicAddress)}&output=embed`;
+  const jsonLd = buildHairSalonJsonLd({ ...settings, address: publicAddress, instagram_handle: instagramHandle }, services, hours);
+  const faqJsonLd = buildFaqJsonLd(LANDING_FAQS);
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd) }} />
       <SiteHeader />
       <main id="inicio" className="overflow-hidden pb-24 md:pb-0">
         <section className="relative isolate min-h-[calc(100svh-4rem)] overflow-hidden border-b border-white/10 sm:min-h-[calc(100dvh-5rem)]">
@@ -89,11 +93,11 @@ async function LandingContent() {
           <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgba(17,17,17,0.88)_0%,rgba(17,17,17,0.2)_58%,rgba(17,17,17,0.35)_100%)] sm:bg-[linear-gradient(0deg,rgba(17,17,17,0.65),transparent_45%)]" />
           <div className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-7xl items-end px-5 pb-28 pt-12 sm:min-h-[calc(100dvh-5rem)] sm:items-center sm:px-8 sm:py-16 lg:py-20">
             <div className="relative z-10 max-w-4xl animate-fade-up">
-              <p className="mb-5 flex items-center gap-3 text-[0.68rem] font-bold uppercase tracking-[0.2em] text-gold-light sm:mb-7 sm:text-xs sm:tracking-[0.24em]"><span className="h-px w-8 bg-gold sm:w-10" /> Barbería en Fuenlabrada</p>
               <h1 className="max-w-4xl text-[clamp(3rem,15vw,5rem)] font-black uppercase leading-[0.82] tracking-[-0.07em] text-white sm:text-[clamp(3.5rem,10vw,8.6rem)] sm:leading-[0.79] sm:tracking-[-0.075em]">
-                Tu estilo.<br /><span className="text-gold">Tus reglas.</span>
+                Barbería<br /><span className="text-gold">en Fuenlabrada.</span>
               </h1>
-              <p className="mt-6 max-w-xl text-sm leading-6 text-[#c7c7c7] sm:mt-8 sm:text-lg sm:leading-7">Corte, detalle y criterio. Reserva tu próxima cita online, sin llamadas y en menos de un minuto.</p>
+              <p className="mt-6 text-xl font-extrabold uppercase tracking-[-0.035em] text-white sm:mt-8 sm:text-3xl">Tu estilo. <span className="text-gold">Tus reglas.</span></p>
+              <p className="mt-3 max-w-xl text-sm leading-6 text-[#c7c7c7] sm:mt-4 sm:text-lg sm:leading-7">Corte, detalle y criterio. Reserva tu próxima cita online, sin llamadas y en menos de un minuto.</p>
               <div className="mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row">
                 <Link href="/reservar" className="group inline-flex h-14 items-center justify-center gap-3 rounded-full bg-gold px-7 text-sm font-extrabold uppercase tracking-wide text-black shadow-[0_12px_32px_rgba(201,164,92,0.2)] transition hover:bg-gold-light">
                   Reservar cita <ArrowRight className="transition group-hover:translate-x-1" size={18} />
@@ -162,11 +166,12 @@ async function LandingContent() {
               <div>
                 <h2 className="text-3xl font-black uppercase leading-[0.95] tracking-[-0.045em] text-white sm:text-6xl">Tu próximo corte, aquí.</h2>
                 <a href={mapsUrl} target="_blank" rel="noreferrer" className="group mt-7 flex min-h-14 max-w-lg items-start gap-3 border-t border-white/10 pt-5 sm:mt-10 sm:gap-4 sm:pt-6">
-                  <MapPin className="mt-1 shrink-0 text-gold" size={22} /><span className="text-lg font-semibold leading-7 text-white">{settings.address}</span>
+                  <MapPin className="mt-1 shrink-0 text-gold" size={22} /><span className="text-lg font-semibold leading-7 text-white">{publicAddress}</span>
                   <ArrowUpRight className="ml-auto shrink-0 transition group-hover:-translate-y-1 group-hover:translate-x-1" size={20} />
                 </a>
                 <div className="mt-6 grid gap-3 min-[430px]:grid-cols-2 sm:mt-8 sm:flex sm:flex-wrap">
                   {whatsappUrl && <a href={whatsappUrl} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-gold/35 px-5 text-sm font-bold transition hover:border-gold hover:text-gold-light"><MessageCircle size={17} /> WhatsApp</a>}
+                  {phoneUrl && <a href={phoneUrl} className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-gold/35 px-5 text-sm font-bold transition hover:border-gold hover:text-gold-light"><Phone size={17} /> Llamar</a>}
                   <a href={instagramUrl} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-gold/35 px-5 text-sm font-bold transition hover:border-gold hover:text-gold-light"><AtSign size={17} /> @{instagramHandle}</a>
                 </div>
               </div>
@@ -177,7 +182,25 @@ async function LandingContent() {
                 </dl>
               </div>
             </div>
-            <ConsentMap businessName={settings.business_name} address={settings.address} mapsUrl={mapsUrl} embedUrl={mapEmbedUrl} />
+            <ConsentMap businessName={settings.business_name} address={publicAddress} mapsUrl={mapsUrl} embedUrl={mapEmbedUrl} />
+          </div>
+        </section>
+
+        <section id="preguntas-frecuentes" className="scroll-mt-20 px-5 py-16 sm:scroll-mt-24 sm:px-8 sm:py-24 lg:py-32">
+          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.24em] text-gold">04 — Antes de reservar</p>
+              <h2 className="mt-3 text-3xl font-black uppercase leading-[0.95] tracking-[-0.045em] text-white sm:mt-4 sm:text-6xl">Preguntas frecuentes.</h2>
+              <p className="mt-5 max-w-lg text-sm leading-6 text-muted sm:mt-7 sm:text-base sm:leading-7">Todo lo importante para reservar y gestionar tu cita desde el móvil.</p>
+            </div>
+            <div className="divide-y divide-white/10 border-y border-white/10">
+              {LANDING_FAQS.map((item) => (
+                <details key={item.question} className="group py-5 sm:py-6">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-5 text-base font-extrabold text-white marker:content-none sm:text-lg"><span>{item.question}</span><span aria-hidden className="text-gold transition group-open:rotate-45">+</span></summary>
+                  <p className="max-w-2xl pt-3 text-sm leading-6 text-muted sm:text-base sm:leading-7">{item.answer}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -188,7 +211,7 @@ async function LandingContent() {
         </section>
       </main>
 
-      <footer className="border-t border-white/10 px-5 py-8 sm:px-8"><div className="mx-auto flex max-w-7xl flex-col gap-4 text-xs text-muted sm:flex-row sm:items-center sm:justify-between"><p>{settings.business_name}</p><div className="flex flex-wrap gap-x-5 gap-y-3"><Link href="/aviso-legal">Aviso legal</Link><Link href="/privacidad">Privacidad</Link><Link href="/cookies">Cookies</Link><CookieSettingsLink className="text-left" /><Link href="/mi-cuenta">Área de clientes</Link><Link href="/admin">Administración</Link></div></div></footer>
+      <footer className="border-t border-white/10 px-5 py-8 sm:px-8"><div className="mx-auto flex max-w-7xl flex-col gap-4 text-xs text-muted sm:flex-row sm:items-center sm:justify-between"><p>{settings.business_name}</p><div className="flex flex-wrap gap-x-5 gap-y-3"><Link href="/aviso-legal">Aviso legal</Link><Link href="/privacidad">Privacidad</Link><Link href="/cookies">Cookies</Link><CookieSettingsLink className="text-left" /><Link href="/mi-cuenta">Área de clientes</Link></div></div></footer>
       <div className="fixed inset-x-0 bottom-0 z-50 flex gap-2 border-t border-white/10 bg-background/95 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_30px_rgba(0,0,0,0.25)] backdrop-blur md:hidden"><Link href="/mi-cuenta" className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-white/15 text-xs font-bold uppercase"><UserRound size={16} /> Mis citas</Link><Link href="/reservar" className="inline-flex h-12 flex-1 items-center justify-center rounded-full bg-gold text-xs font-extrabold uppercase text-black">Reservar</Link></div>
     </>
   );
@@ -201,6 +224,17 @@ function ExperienceStep({ icon: Icon, number, title, children }: { icon: typeof 
 function buildWhatsappUrl(phone: string): string | null {
   const digits = phone.replace(/\D/g, "");
   return digits ? `https://wa.me/${digits}` : null;
+}
+
+function buildPhoneUrl(phone: string): string | null {
+  const digits = phone.replace(/\D/g, "");
+  return digits ? `tel:+${digits}` : null;
+}
+
+function formatPublicAddress(address: string): string {
+  if (/\b28944\b/.test(address)) return address;
+  if (/Fuenlabrada/i.test(address)) return address.replace(/,?\s*Fuenlabrada/i, ", 28944 Fuenlabrada");
+  return `${address}, 28944 Fuenlabrada, Madrid`;
 }
 
 function formatHours(rows: BusinessHourRow[]) {

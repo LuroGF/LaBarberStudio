@@ -8,6 +8,8 @@ export const metadata: Metadata = {
   title: "Privacidad | LA BARBER STUDIO",
   description: "Información sobre el tratamiento y la protección de datos personales en LA BARBER STUDIO.",
   robots: { index: false, follow: true },
+  alternates: { canonical: "/privacidad" },
+  openGraph: { title: "Privacidad | LA BARBER STUDIO", description: "Información sobre el tratamiento y la protección de datos personales en LA BARBER STUDIO.", url: "/privacidad" },
 };
 
 async function Content() {

@@ -21,7 +21,7 @@ export function ConsentMap({ businessName, address, mapsUrl, embedUrl }: { busin
       ) : (
         <div className="flex h-[18rem] flex-col items-center justify-center px-5 text-center sm:h-[30rem] sm:px-6">
           <span className="flex size-14 items-center justify-center rounded-full border border-gold/35 text-gold"><MapPin size={25} /></span>
-          <h3 className="mt-5 text-xl font-extrabold uppercase text-white">Mapa protegido</h3>
+          <p className="mt-5 text-xl font-extrabold uppercase text-white">Mapa protegido</p>
           <p className="mt-2 max-w-md text-sm leading-6 text-muted">Para mostrar el mapa, Google necesita cargar contenido externo. Puedes permitirlo ahora o abrir la dirección directamente.</p>
           <button type="button" onClick={() => saveConsent({ external: true, analytics: preferences?.analytics ?? false })} className="mt-6 h-11 rounded-full bg-gold px-5 text-xs font-extrabold uppercase text-black transition hover:bg-gold-light">Permitir Google Maps</button>
           <p className="mt-4 text-xs text-muted">{address}</p>

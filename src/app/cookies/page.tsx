@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   title: "Cookies | LA BARBER STUDIO",
   description: "Información sobre cookies, almacenamiento técnico, analítica y contenido externo en LA BARBER STUDIO.",
   robots: { index: false, follow: true },
+  alternates: { canonical: "/cookies" },
+  openGraph: { title: "Cookies | LA BARBER STUDIO", description: "Información sobre cookies, almacenamiento técnico, analítica y contenido externo en LA BARBER STUDIO.", url: "/cookies" },
 };
 
 export default function Page() {

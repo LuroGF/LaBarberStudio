@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildHairSalonJsonLd, serializeJsonLd } from "../../src/lib/seo";
+import { buildFaqJsonLd, buildHairSalonJsonLd, LANDING_FAQS, serializeJsonLd } from "../../src/lib/seo";
 
 const service = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -31,13 +31,23 @@ describe("SEO local", () => {
       streetAddress: "Calle de Gazaperas 18",
       addressLocality: "Fuenlabrada",
       addressRegion: "Madrid",
+      postalCode: "28944",
     }));
+    expect(schema.geo).toEqual(expect.objectContaining({ latitude: 40.2749199, longitude: -3.8000747 }));
+    expect(schema.hasMap).toContain("google.com/maps");
     expect(schema.openingHoursSpecification).toEqual([
       expect.objectContaining({ dayOfWeek: "https://schema.org/Monday", opens: "10:00", closes: "14:00" }),
     ]);
     expect(schema.hasOfferCatalog.itemListElement[0]).toEqual(
       expect.objectContaining({ price: "11.00", priceCurrency: "EUR" }),
     );
+  });
+
+  it("builds FAQPage data for the landing questions", () => {
+    const schema = buildFaqJsonLd(LANDING_FAQS);
+    expect(schema["@type"]).toBe("FAQPage");
+    expect(schema.mainEntity).toHaveLength(5);
+    expect(schema.mainEntity[0]).toEqual(expect.objectContaining({ "@type": "Question" }));
   });
 
   it("escapes markup when serializing JSON-LD", () => {

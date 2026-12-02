@@ -1,6 +1,22 @@
 import { SITE_URL } from "./site";
 import type { BusinessHourRow, Service } from "./types";
 
+export const BUSINESS_POSTAL_CODE = "28944";
+const BUSINESS_GEO = { latitude: 40.2749199, longitude: -3.8000747 };
+
+export type FaqItem = {
+  question: string;
+  answer: string;
+};
+
+export const LANDING_FAQS: readonly FaqItem[] = [
+  { question: "¿Cómo reservo una cita?", answer: "Elige el servicio, la fecha y la hora disponible. Después completa tus datos y recibirás la confirmación por correo electrónico." },
+  { question: "¿Necesito crear una cuenta para reservar?", answer: "No. Puedes reservar sin cuenta. Crear una cuenta te permite consultar y gestionar tus citas desde tu espacio de cliente." },
+  { question: "¿Puedo cambiar o cancelar mi cita?", answer: "Sí. Desde tu espacio de cliente puedes consultar, cambiar o cancelar una cita dentro de las condiciones de antelación que se muestran al reservar." },
+  { question: "¿Recibiré una confirmación de la cita?", answer: "Sí. Te enviaremos una confirmación por correo electrónico con los datos de tu reserva." },
+  { question: "¿Dónde está LA BARBER STUDIO?", answer: "Estamos en Calle de Gazaperas 18, 28944 Fuenlabrada, Madrid. En la web tienes acceso directo al mapa para abrir la ruta." },
+];
+
 type SeoBusinessSettings = {
   business_name: string;
   address: string;
@@ -56,8 +72,11 @@ export function buildHairSalonJsonLd(
       ...(hasStreetAddress ? { streetAddress: addressParts[0] } : {}),
       addressLocality: addressParts.at(-2) || "Fuenlabrada",
       addressRegion: addressParts.at(-1) || "Madrid",
+      postalCode: BUSINESS_POSTAL_CODE,
       addressCountry: "ES",
     },
+    geo: { "@type": "GeoCoordinates", ...BUSINESS_GEO },
+    hasMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${settings.address}, ${BUSINESS_POSTAL_CODE}`)}`,
     areaServed: { "@type": "City", name: "Fuenlabrada" },
     ...(instagramHandle ? { sameAs: [`https://www.instagram.com/${instagramHandle}/`] } : {}),
     openingHoursSpecification: hours.flatMap((row) => {
@@ -90,6 +109,18 @@ export function buildHairSalonJsonLd(
       target: `${SITE_URL}/reservar`,
       name: "Reservar cita",
     },
+  };
+}
+
+export function buildFaqJsonLd(items: readonly FaqItem[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
   };
 }
 
