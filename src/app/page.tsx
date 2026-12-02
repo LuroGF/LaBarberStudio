@@ -93,11 +93,11 @@ async function LandingContent() {
           <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgba(17,17,17,0.88)_0%,rgba(17,17,17,0.2)_58%,rgba(17,17,17,0.35)_100%)] sm:bg-[linear-gradient(0deg,rgba(17,17,17,0.65),transparent_45%)]" />
           <div className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-7xl items-end px-5 pb-28 pt-12 sm:min-h-[calc(100dvh-5rem)] sm:items-center sm:px-8 sm:py-16 lg:py-20">
             <div className="relative z-10 max-w-4xl animate-fade-up">
+              <p className="mb-5 flex items-center gap-3 text-[0.68rem] font-bold uppercase tracking-[0.2em] text-gold-light sm:mb-7 sm:text-xs sm:tracking-[0.24em]"><span className="h-px w-8 bg-gold sm:w-10" /> Barbería en Fuenlabrada</p>
               <h1 className="max-w-4xl text-[clamp(3rem,15vw,5rem)] font-black uppercase leading-[0.82] tracking-[-0.07em] text-white sm:text-[clamp(3.5rem,10vw,8.6rem)] sm:leading-[0.79] sm:tracking-[-0.075em]">
-                Barbería<br /><span className="text-gold">en Fuenlabrada.</span>
+                Tu estilo.<br /><span className="text-gold">Tus reglas.</span>
               </h1>
-              <p className="mt-6 text-xl font-extrabold uppercase tracking-[-0.035em] text-white sm:mt-8 sm:text-3xl">Tu estilo. <span className="text-gold">Tus reglas.</span></p>
-              <p className="mt-3 max-w-xl text-sm leading-6 text-[#c7c7c7] sm:mt-4 sm:text-lg sm:leading-7">Corte, detalle y criterio. Reserva tu próxima cita online, sin llamadas y en menos de un minuto.</p>
+              <p className="mt-6 max-w-xl text-sm leading-6 text-[#c7c7c7] sm:mt-8 sm:text-lg sm:leading-7">Corte, detalle y criterio. Reserva tu próxima cita online, sin llamadas y en menos de un minuto.</p>
               <div className="mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row">
                 <Link href="/reservar" className="group inline-flex h-14 items-center justify-center gap-3 rounded-full bg-gold px-7 text-sm font-extrabold uppercase tracking-wide text-black shadow-[0_12px_32px_rgba(201,164,92,0.2)] transition hover:bg-gold-light">
                   Reservar cita <ArrowRight className="transition group-hover:translate-x-1" size={18} />
