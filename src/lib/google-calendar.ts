@@ -28,6 +28,10 @@ function getConfig(): CalendarConfig | null {
   return calendarId && serviceAccountEmail && privateKey ? { calendarId, serviceAccountEmail, privateKey } : null;
 }
 
+export function isGoogleCalendarConfigured(): boolean {
+  return getConfig() !== null;
+}
+
 function base64Url(value: string | Buffer): string {
   return Buffer.from(value).toString("base64").replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 }
@@ -134,6 +138,22 @@ export async function syncAppointmentToGoogleCalendar(appointmentId: string): Pr
     console.error("No se ha podido sincronizar Google Calendar", { appointmentId, message });
     await setSyncState(appointment.id, { error: message });
   }
+}
+
+/** Sincroniza una vez las citas futuras que existían antes de activar la integración. */
+export async function syncUpcomingAppointmentsToGoogleCalendar(): Promise<number> {
+  if (!getConfig()) throw new Error("GOOGLE_CALENDAR_NOT_CONFIGURED");
+  const supabase = createServiceClient();
+  const { data, error } = await supabase
+    .from("appointments")
+    .select("id")
+    .in("status", ["pending", "confirmed"])
+    .gte("starts_at", new Date().toISOString())
+    .order("starts_at")
+    .limit(500);
+  if (error) throw error;
+  for (const appointment of data ?? []) await syncAppointmentToGoogleCalendar(appointment.id);
+  return data?.length ?? 0;
 }
 
 /** Ejecuta la sincronización fuera de la respuesta de reserva, sin bloquear al cliente. */

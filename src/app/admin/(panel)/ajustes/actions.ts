@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
+import { isGoogleCalendarConfigured, syncUpcomingAppointmentsToGoogleCalendar } from "@/lib/google-calendar";
 import type { ActionState } from "@/lib/types";
 
 const schema = z.object({
@@ -58,4 +59,16 @@ export async function saveSettings(_prev: ActionState, formData: FormData): Prom
   revalidatePath("/aviso-legal");
   revalidatePath("/privacidad");
   return { ok: "Ajustes guardados." };
+}
+
+export async function syncGoogleCalendar(): Promise<ActionState> {
+  await requireAdmin();
+  if (!isGoogleCalendarConfigured()) return { error: "Google Calendar todavía no está configurado en Vercel." };
+  try {
+    const count = await syncUpcomingAppointmentsToGoogleCalendar();
+    revalidatePath("/admin/ajustes");
+    return { ok: count ? `${count} cita${count === 1 ? "" : "s"} futura${count === 1 ? "" : "s"} enviada${count === 1 ? "" : "s"} a Google Calendar.` : "No hay citas futuras pendientes de sincronizar." };
+  } catch {
+    return { error: "No se han podido sincronizar las citas. Revisa las variables de Google Calendar en Vercel." };
+  }
 }
