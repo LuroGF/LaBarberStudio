@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { bookingErrorMessage, createManageToken, hashManageToken } from "@/lib/booking";
 import { processWhatsAppAfterResponse } from "@/lib/automated-notifications";
+import { processGoogleCalendarAfterResponse } from "@/lib/google-calendar";
 import { createServiceClient } from "@/lib/supabase/admin";
 
 const schema = z.object({
@@ -59,8 +60,8 @@ export async function createBooking(
     return { error: "La cita no se ha podido confirmar. Inténtalo de nuevo." };
   }
 
+  const appointmentId = appointment[0]?.out_id;
   if (data.whatsappConsent) {
-    const appointmentId = appointment[0]?.out_id;
     if (typeof appointmentId === "string") {
       const { data: savedAppointment } = await supabase
         .from("appointments")
@@ -76,6 +77,7 @@ export async function createBooking(
     }
   }
 
+  if (typeof appointmentId === "string") processGoogleCalendarAfterResponse(appointmentId);
   processWhatsAppAfterResponse();
 
   redirect(`/cita/${token}?created=1`);

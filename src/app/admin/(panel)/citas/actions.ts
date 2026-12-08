@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { processWhatsAppAfterResponse } from "@/lib/automated-notifications";
+import { processGoogleCalendarAfterResponse } from "@/lib/google-calendar";
 
 const statusSchema = z.enum(["confirmed", "completed", "cancelled", "no_show", "rejected"]);
 
@@ -29,6 +30,7 @@ export async function changeAppointmentStatus(id: string, nextStatus: string): P
     .select("id")
     .maybeSingle();
   if (!updated) return;
+  processGoogleCalendarAfterResponse(id);
 
   const eventType = parsedStatus.data === "confirmed" ? "approved"
     : parsedStatus.data === "rejected" ? "rejected"

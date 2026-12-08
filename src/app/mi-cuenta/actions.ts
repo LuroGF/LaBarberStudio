@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { processWhatsAppAfterResponse } from "@/lib/automated-notifications";
+import { processGoogleCalendarAfterResponse } from "@/lib/google-calendar";
 import { requireCustomer } from "@/lib/customer-auth";
 import { normalizePhone } from "@/lib/phone";
 import { createServiceClient } from "@/lib/supabase/admin";
@@ -217,6 +218,7 @@ export async function cancelCustomerAppointment(formData: FormData) {
     const reason = error.message.includes("TOO_LATE") ? "late" : "cancel";
     redirect(`/mi-cuenta?error=${reason}`);
   }
+  processGoogleCalendarAfterResponse(appointmentId);
   processWhatsAppAfterResponse();
   revalidatePath("/mi-cuenta");
   redirect("/mi-cuenta?cancelled=1");
@@ -250,6 +252,7 @@ export async function rescheduleCustomerAppointment(
     if (error.message.includes("TOO_LATE")) return { error: "Ya queda demasiado poco para modificar esta cita." };
     return { error: "No se ha podido modificar la cita." };
   }
+  processGoogleCalendarAfterResponse(parsed.data.appointmentId);
   revalidatePath("/mi-cuenta");
   redirect("/mi-cuenta?modified=1");
 }
