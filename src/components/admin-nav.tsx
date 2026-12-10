@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useCallback, useEffect } from "react";
 import { CalendarDays, House, Menu, Scissors, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +16,15 @@ const TABS = [
 
 export function AdminNav() {
   const path = usePathname();
+  const router = useRouter();
+  const prefetch = useCallback((href: string) => router.prefetch(href), [router]);
+
+  // En móvil todas las pestañas están ya visibles. Anticipamos la siguiente navegación
+  // para que el panel se sienta inmediato, sin esperar al primer toque.
+  useEffect(() => {
+    TABS.filter((tab) => tab.href !== path).forEach((tab) => router.prefetch(tab.href));
+  }, [path, router]);
+
   return (
     <nav
       aria-label="Secciones del panel"
@@ -27,6 +37,9 @@ export function AdminNav() {
           <Link
             key={t.href}
             href={t.href}
+            prefetch
+            onMouseEnter={() => prefetch(t.href)}
+            onFocus={() => prefetch(t.href)}
             aria-current={active ? "page" : undefined}
             className={cn(
               "flex h-16 flex-col items-center justify-center gap-1 text-[11px] transition",
