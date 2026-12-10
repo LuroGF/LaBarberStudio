@@ -5,7 +5,10 @@ import { addMonths, eachDayOfInterval, endOfMonth, endOfWeek, format, isAfter, i
 import { es } from "date-fns/locale";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-const parseDate = (value: string) => new Date(`${value}T12:00:00`);
+// Todos los valores del calendario representan días (no instantes). Al usar
+// mediodía aquí, el propio día mínimo quedaba a las 00:00 y `isBefore` lo
+// trataba erróneamente como pasado. Mantenemos ambas partes a medianoche local.
+const parseDate = (value: string) => new Date(`${value}T00:00:00`);
 const dateValue = (date: Date) => format(date, "yyyy-MM-dd");
 
 export function BookingCalendar({ minDate, maxDate, value, onChange }: { minDate: string; maxDate: string; value: string; onChange: (value: string) => void }) {
