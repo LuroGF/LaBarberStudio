@@ -51,7 +51,14 @@ export function buildHairSalonJsonLd(
   const instagramHandle = settings.instagram_handle.replace(/^@/, "").trim();
   const telephone = settings.phone_whatsapp.trim();
   const addressParts = settings.address.split(",").map((part) => part.trim()).filter(Boolean);
-  const hasStreetAddress = addressParts.length >= 3;
+  const hasStreetAddress = addressParts.length >= 2;
+  const postcode = settings.address.match(/\b\d{5}\b/)?.[0] || BUSINESS_POSTAL_CODE;
+  const locality = "Fuenlabrada";
+  const googleBusinessProfileUrl = process.env.GOOGLE_BUSINESS_PROFILE_URL?.trim();
+  const sameAs = [
+    ...(instagramHandle ? [`https://www.instagram.com/${instagramHandle}/`] : []),
+    ...(googleBusinessProfileUrl ? [googleBusinessProfileUrl] : []),
+  ];
 
   return {
     "@context": "https://schema.org",
@@ -70,15 +77,15 @@ export function buildHairSalonJsonLd(
     address: {
       "@type": "PostalAddress",
       ...(hasStreetAddress ? { streetAddress: addressParts[0] } : {}),
-      addressLocality: addressParts.at(-2) || "Fuenlabrada",
-      addressRegion: addressParts.at(-1) || "Madrid",
-      postalCode: BUSINESS_POSTAL_CODE,
+      addressLocality: locality,
+      addressRegion: "Madrid",
+      postalCode: postcode,
       addressCountry: "ES",
     },
     geo: { "@type": "GeoCoordinates", ...BUSINESS_GEO },
     hasMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${settings.address}, ${BUSINESS_POSTAL_CODE}`)}`,
     areaServed: { "@type": "City", name: "Fuenlabrada" },
-    ...(instagramHandle ? { sameAs: [`https://www.instagram.com/${instagramHandle}/`] } : {}),
+    ...(sameAs.length ? { sameAs } : {}),
     openingHoursSpecification: hours.flatMap((row) => {
       const dayOfWeek = schemaDays[row.weekday];
       return dayOfWeek ? [{

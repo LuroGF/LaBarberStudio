@@ -6,10 +6,11 @@ import { connection } from "next/server";
 import { ArrowRight, ArrowUpRight, AtSign, CalendarDays, Clock3, MapPin, MessageCircle, Phone, Sparkles, UserRound } from "lucide-react";
 import { Wordmark } from "@/components/wordmark";
 import { ConsentMap } from "@/components/consent-map";
-import { CookieSettingsLink } from "@/components/cookie-consent";
+import { SiteFooter } from "@/components/site-footer";
 import { WEEKDAYS, formatEuros } from "@/lib/schedule";
 import { buildFaqJsonLd, buildHairSalonJsonLd, LANDING_FAQS, serializeJsonLd } from "@/lib/seo";
 import { resolveInstagramHandle } from "@/lib/social";
+import { getServicePageSlug } from "@/lib/service-pages";
 import { createServiceClient } from "@/lib/supabase/admin";
 import type { BusinessHourRow, Service } from "@/lib/types";
 
@@ -123,7 +124,7 @@ async function LandingContent() {
                 <p className="mb-3 flex items-center gap-2 text-xs font-semibold text-muted md:hidden">Desliza para ver todos <ArrowRight size={14} /></p>
                 <div className="mobile-card-scroller -mx-5 grid snap-x snap-mandatory auto-cols-[min(84vw,22rem)] grid-flow-col gap-3 overflow-x-auto px-5 pb-2 md:mx-0 md:grid-flow-row md:auto-cols-auto md:gap-px md:overflow-hidden md:rounded-3xl md:border md:border-white/10 md:bg-white/10 md:p-0">
                 {services.map((service, index) => (
-                  <Link href={`/reservar?servicio=${service.id}`} key={service.id} className="group flex min-h-56 snap-start flex-col justify-between rounded-2xl border border-white/10 bg-[#1c1c1c] p-6 transition active:scale-[0.99] md:min-h-64 md:rounded-none md:border-0 md:p-9 md:hover:bg-[#242424]">
+                  <Link href={getServicePageSlug(service.name) ? `/${getServicePageSlug(service.name)}` : `/reservar?servicio=${service.id}`} key={service.id} className="group flex min-h-56 snap-start flex-col justify-between rounded-2xl border border-white/10 bg-[#1c1c1c] p-6 transition active:scale-[0.99] md:min-h-64 md:rounded-none md:border-0 md:p-9 md:hover:bg-[#242424]">
                     <div>
                       <div className="flex items-start justify-between gap-5">
                         <span className="text-xs font-bold tracking-[0.2em] text-muted">{String(index + 1).padStart(2, "0")}</span>
@@ -211,7 +212,7 @@ async function LandingContent() {
         </section>
       </main>
 
-      <footer className="border-t border-white/10 px-5 py-8 sm:px-8"><div className="mx-auto flex max-w-7xl flex-col gap-4 text-xs text-muted sm:flex-row sm:items-center sm:justify-between"><p>{settings.business_name}</p><div className="flex flex-wrap gap-x-5 gap-y-3"><Link href="/aviso-legal">Aviso legal</Link><Link href="/privacidad">Privacidad</Link><Link href="/cookies">Cookies</Link><CookieSettingsLink className="text-left" /><Link href="/mi-cuenta">Área de clientes</Link></div></div></footer>
+      <SiteFooter settings={{ ...settings, address: publicAddress }} hours={hours} />
       <div className="fixed inset-x-0 bottom-0 z-50 flex gap-2 border-t border-white/10 bg-background/95 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_30px_rgba(0,0,0,0.25)] backdrop-blur md:hidden"><Link href="/mi-cuenta" className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-white/15 text-xs font-bold uppercase"><UserRound size={16} /> Mis citas</Link><Link href="/reservar" className="inline-flex h-12 flex-1 items-center justify-center rounded-full bg-gold text-xs font-extrabold uppercase text-black">Reservar</Link></div>
     </>
   );
