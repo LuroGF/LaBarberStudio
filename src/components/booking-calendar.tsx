@@ -1,20 +1,32 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { addMonths, eachDayOfInterval, endOfMonth, endOfWeek, format, isAfter, isBefore, isSameDay, isSameMonth, startOfMonth, startOfWeek } from "date-fns";
 import { es } from "date-fns/locale";
+import { formatInTimeZone } from "date-fns-tz";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 const parseDate = (value: string) => new Date(`${value}T12:00:00`);
 const dateValue = (date: Date) => format(date, "yyyy-MM-dd");
 
 export function BookingCalendar({ minDate, maxDate, value, onChange }: { minDate: string; maxDate: string; value: string; onChange: (value: string) => void }) {
-  const min = parseDate(minDate);
+  const router = useRouter();
+  // La ruta de reserva se puede abrir desde una caché del navegador o de la PWA.
+  // El día mínimo siempre debe ser el día actual de Madrid; si el HTML recibido
+  // venía del día anterior, no dejamos que bloquee las reservas de hoy.
+  const browserMadridToday = formatInTimeZone(new Date(), "Europe/Madrid", "yyyy-MM-dd");
+  const effectiveMinDate = minDate === browserMadridToday ? minDate : browserMadridToday;
+  const min = parseDate(effectiveMinDate);
   const max = parseDate(maxDate);
-  const [visibleMonth, setVisibleMonth] = useState(() => startOfMonth(parseDate(value || minDate)));
+  const [visibleMonth, setVisibleMonth] = useState(() => startOfMonth(parseDate(value || effectiveMinDate)));
   const firstAllowedMonth = startOfMonth(min);
   const lastAllowedMonth = startOfMonth(max);
   const days = eachDayOfInterval({ start: startOfWeek(startOfMonth(visibleMonth), { weekStartsOn: 1 }), end: endOfWeek(endOfMonth(visibleMonth), { weekStartsOn: 1 }) });
+
+  useEffect(() => {
+    if (minDate !== browserMadridToday) router.refresh();
+  }, [browserMadridToday, minDate, router]);
 
   return (
     <div className="rounded-3xl border border-white/10 bg-[#181818] p-4 sm:p-6">
