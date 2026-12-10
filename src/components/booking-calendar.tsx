@@ -3,20 +3,13 @@
 import { useEffect, useState } from "react";
 import { addMonths, eachDayOfInterval, endOfMonth, endOfWeek, format, isAfter, isBefore, isSameDay, isSameMonth, startOfMonth, startOfWeek } from "date-fns";
 import { es } from "date-fns/locale";
-import { formatInTimeZone } from "date-fns-tz";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useRouter } from "next/navigation";
 
 const parseDate = (value: string) => new Date(`${value}T12:00:00`);
 const dateValue = (date: Date) => format(date, "yyyy-MM-dd");
 
 export function BookingCalendar({ minDate, maxDate, value, onChange }: { minDate: string; maxDate: string; value: string; onChange: (value: string) => void }) {
-  const router = useRouter();
-  // La ruta de reserva se puede abrir desde una caché del navegador o de la PWA.
-  // El día mínimo siempre debe ser el día actual de Madrid; si el HTML recibido
-  // venía del día anterior, no dejamos que bloquee las reservas de hoy.
-  const browserMadridToday = formatInTimeZone(new Date(), "Europe/Madrid", "yyyy-MM-dd");
-  const effectiveMinDate = minDate === browserMadridToday ? minDate : browserMadridToday;
+  const [effectiveMinDate, setEffectiveMinDate] = useState(minDate);
   const min = parseDate(effectiveMinDate);
   const max = parseDate(maxDate);
   const [visibleMonth, setVisibleMonth] = useState(() => startOfMonth(parseDate(value || effectiveMinDate)));
@@ -24,9 +17,20 @@ export function BookingCalendar({ minDate, maxDate, value, onChange }: { minDate
   const lastAllowedMonth = startOfMonth(max);
   const days = eachDayOfInterval({ start: startOfWeek(startOfMonth(visibleMonth), { weekStartsOn: 1 }), end: endOfWeek(endOfMonth(visibleMonth), { weekStartsOn: 1 }) });
 
+  // La PWA puede mantener una página de reserva preabierta al cruzar medianoche.
+  // Consultamos la fecha al servidor sin caché: es la fuente de verdad y no depende
+  // de la hora configurada en el teléfono del cliente.
   useEffect(() => {
-    if (minDate !== browserMadridToday) router.refresh();
-  }, [browserMadridToday, minDate, router]);
+    const controller = new AbortController();
+    void fetch("/api/fecha-reserva", { cache: "no-store", signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) return;
+        const body = (await response.json()) as { today?: string };
+        if (/^\d{4}-\d{2}-\d{2}$/.test(body.today ?? "")) setEffectiveMinDate(body.today!);
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [minDate]);
 
   return (
     <div className="rounded-3xl border border-white/10 bg-[#181818] p-4 sm:p-6">
