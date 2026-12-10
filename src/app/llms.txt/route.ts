@@ -14,6 +14,7 @@ export async function GET() {
   ]);
 
   const settings = settingsResult.data ?? { business_name: "LA BARBER STUDIO", address: "Calle de Gazaperas 18, 28944 Fuenlabrada, Madrid", phone_whatsapp: "", instagram_handle: "labarber_studio" };
+  const address = formatAddress(settings.address);
   const services = (servicesResult.data ?? []) as Pick<Service, "name" | "description" | "price_cents" | "duration_minutes">[];
   const hours = (hoursResult.data ?? []) as BusinessHourRow[];
   const phone = settings.phone_whatsapp ? `+${settings.phone_whatsapp.replace(/\D/g, "")}` : "Consultar en la web";
@@ -32,7 +33,7 @@ export async function GET() {
     "## Información esencial",
     `- Web: ${SITE_URL}`,
     `- Reservas: ${SITE_URL}/reservar`,
-    `- Dirección: ${settings.address}`,
+    `- Dirección: ${address}`,
     `- Teléfono y WhatsApp: ${phone}`,
     `- Instagram: https://www.instagram.com/${instagram}/`,
     "",
@@ -51,4 +52,9 @@ export async function GET() {
   ].join("\n");
 
   return new Response(content, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600, s-maxage=3600" } });
+}
+
+function formatAddress(address: string) {
+  if (/\b28944\b/.test(address)) return address;
+  return /Fuenlabrada/i.test(address) ? address.replace(/,?\s*Fuenlabrada/i, ", 28944 Fuenlabrada") : `${address}, 28944 Fuenlabrada, Madrid`;
 }
