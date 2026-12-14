@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { changeAppointmentStatus } from "./actions";
+import { AgendaAutoRefresh } from "./agenda-auto-refresh";
 import { requireAdmin } from "@/lib/auth";
 import { addDaysStr, daysBoundsUtc, formatEuros, formatMadrid, isDate, todayMadrid } from "@/lib/schedule";
 import { btnGhost, btnPrimary, card } from "@/lib/ui";
@@ -137,9 +138,10 @@ export default async function AppointmentsPage({
 
   return (
     <div className="space-y-5">
+      <AgendaAutoRefresh />
       <header className="flex items-start justify-between gap-4">
         <div><h1 className="text-2xl font-semibold">Citas</h1>
-        <p className="mt-1 text-sm text-muted">Consulta la agenda y actualiza el estado de cada cita.</p></div>
+        <p className="mt-1 text-sm text-muted">Consulta la agenda y actualiza el estado de cada cita. Los cobros del TPV aparecen automáticamente.</p></div>
         <Link href="/admin/citas/nueva" className={`${btnPrimary} h-11 shrink-0 px-4 text-sm`}>+ Nueva</Link>
       </header>
 
